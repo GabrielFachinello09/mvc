@@ -22,7 +22,7 @@ class Chamado extends BaseModel {
     public function buscarPorId(int $id): ?array {
         $sql = "SELECT id, titulo, descricao, prioridade, status, criado_em, tecnico_id FROM chamados WHERE id = :id";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->bindParam(':id', $id , PDO::PARAM_INT);
         $stmt->execute();
         $resultado = $stmt->fetch();
         return $resultado ?: null;
@@ -46,11 +46,11 @@ class Chamado extends BaseModel {
                 status = :status  
                 WHERE id = :id";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->bindParam(':id', $id , PDO::PARAM_INT);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
-        $stmt->bindParam(':descricao', $descricao, PDO::PARAM_STR);
-        $stmt->bindParam(':prioridade', $prioridade, PDO::PARAM_STR);
-        $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+        $stmt->bindParam(':descricao', $descricao , PDO::PARAM_STR);
+        $stmt->bindParam(':prioridade', $prioridade , PDO::PARAM_STR);
+        $stmt->bindParam(':status', $status , PDO::PARAM_STR);
 
         return $stmt->execute();
     }
@@ -63,7 +63,11 @@ class Chamado extends BaseModel {
     }
 
     public function listarPorStatus(string $status): array {
-        $sql = "SELECT * FROM chamados WHERE status = :status";
+        $sql = "SELECT c.id, c.titulo, c.descricao, c.prioridade, c.status, c.criado_em, t.nome AS tecnico_nome
+                FROM chamados AS c
+                LEFT JOIN tecnicos t ON c.tecnico_id = t.id
+                WHERE c.status = :status
+                ORDER BY c.id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':status', $status, PDO::PARAM_STR);
         $stmt->execute();
